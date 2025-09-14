@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Electric Vehicles and Consumer Adoption</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    body { margin:0; font-family:Arial,Helvetica,sans-serif; background:#f4f6f7; color:#222; }
+    header { background:#2c3e50; color:#fff; text-align:center; padding:20px 10px; }
+    nav { display:flex; justify-content:center; background:#34495e; }
+    nav button { background:none; border:none; color:#fff; padding:12px 18px; font-size:16px; cursor:pointer; }
+    nav button:hover { background:#1abc9c; }
+    section { display:none; padding:28px; text-align:center; }
+    section.active { display:block; }
+    .card { max-width:900px; margin:0 auto 18px; padding:18px; background:#fff; border-radius:10px;
+           box-shadow:0 2px 8px rgba(0,0,0,0.08); text-align:left; }
+    .chart-wrap { width:100%; height:420px; max-width:900px; margin:14px auto; }
+    canvas { width:100% !important; height:100% !important; display:block; }
+    .desc { margin-top:12px; line-height:1.5; }
+  </style>
+</head>
+<body>
+  <header><h1>Electric Vehicles and Consumer Adoption</h1></header>
+
+  <nav>
+    <button onclick="showPage('page1')">Bar Chart</button>
+    <button onclick="showPage('page2')">Pie Chart</button>
+  </nav>
+
+  <!-- Page 1 -->
+  <section id="page1" class="active">
+    <div class="card">
+      <h2>Bar Chart Representation</h2>
+      <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+      <div class="desc">
+        <p>
+          This bar chart shows key factors influencing consumer adoption of electric vehicles,
+          including cost, charging infrastructure, environmental concern, government incentives,
+          performance, technology awareness, and brand trust.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Page 2 -->
+  <section id="page2">
+    <div class="card">
+      <h2>Pie Chart Representation</h2>
+      <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+      <div class="desc">
+        <p>
+          The pie chart represents the same dataset in proportional form, showing how
+          different adoption factors contribute to overall consumer perception of EVs.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Labels & Example Data (replace values with your reference chart)
+    const labels = [
+      "Cost of Vehicle",
+      "Charging Infrastructure",
+      "Environmental Concern",
+      "Government Incentives",
+      "Performance & Range",
+      "Technology Awareness",
+      "Brand Trust"
+    ];
+    const dataValues = [30, 20, 15, 10, 12, 8, 5]; // Example %
+
+    let barChart = null;
+    let pieChart = null;
+
+    function createBarChart() {
+      const ctx = document.getElementById("barChart").getContext("2d");
+      if (barChart) barChart.destroy();
+      barChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "Importance (%)",
+            data: dataValues,
+            backgroundColor: [
+              "#1abc9c","#3498db","#9b59b6","#f1c40f",
+              "#e67e22","#e74c3c","#2ecc71"
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero:true, max:40, title:{display:true, text:"Percent (%)"} }
+          }
+        }
+      });
+    }
+
+    function createPieChart() {
+      const ctx = document.getElementById("pieChart").getContext("2d");
+      if (pieChart) pieChart.destroy();
+      pieChart = new Chart(ctx, {
+        type: "pie",
+        data: {
+          labels: labels,
+          datasets: [{
+            data: dataValues,
+            backgroundColor: [
+              "#1abc9c","#3498db","#9b59b6","#f1c40f",
+              "#e67e22","#e74c3c","#2ecc71"
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position:"right" } }
+        }
+      });
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+
+      setTimeout(() => {
+        if (pageId === "page1") createBarChart();
+        if (pageId === "page2") createPieChart();
+      }, 100); // small delay ensures canvas has size
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      createBarChart(); // draw bar chart immediately on load
+    });
+  </script>
+</body>
+</html>
