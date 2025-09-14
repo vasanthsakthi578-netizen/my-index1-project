@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Waste Management in Urban Areas</title>
+
+  <!-- Chart.js UMD (specific stable version) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  
+  <style>
+    body { margin:0; font-family:Arial,Helvetica,sans-serif; background:#f4f6f7; color:#222; }
+    header { background:#2c3e50; color:#fff; text-align:center; padding:20px 10px; }
+    nav { display:flex; justify-content:center; background:#34495e; }
+    nav button { background:none; border:none; color:#fff; padding:12px 18px; font-size:16px; cursor:pointer; }
+    nav button:hover { background:#1abc9c; }
+    section { display:none; padding:28px; text-align:center; }
+    section.active { display:block; }
+    .card { max-width:900px; margin:0 auto 18px; padding:18px; background:#fff; border-radius:10px;
+           box-shadow:0 2px 8px rgba(0,0,0,0.08); text-align:left; }
+    .chart-wrap { width:100%; height:420px; max-width:900px; margin:14px auto; }
+    canvas { width:100% !important; height:100% !important; display:block; }
+    .desc { margin-top:12px; line-height:1.5; }
+    .error { color:#c0392b; font-weight:600; margin-top:10px; display:none; }
+  </style>
+</head>
+<body>
+  <header><h1>Waste Management in Urban Areas</h1></header>
+
+  <nav>
+    <button onclick="showPage('page1')">Bar Chart</button>
+    <button onclick="showPage('page2')">Pie Chart</button>
+  </nav>
+
+  <!-- Page 1 -->
+  <section id="page1" class="active">
+    <div class="card">
+      <h2>Bar Chart Representation</h2>
+      <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+      <div id="barError" class="error"></div>
+      <div class="desc">
+        <p>
+          This bar chart shows typical categories of urban waste (biodegradable, plastic, e-waste, metal, glass,
+          construction debris, medical, other). Edit the <code>dataValues</code> array in the script to match your reference image.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Page 2 -->
+  <section id="page2">
+    <div class="card">
+      <h2>Pie Chart Representation</h2>
+      <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+      <div id="pieError" class="error"></div>
+      <div class="desc">
+        <p>The pie chart uses the exact same dataset as the bar chart to show proportional shares.</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // --- Data: edit to match your reference image ---
+    const labels = [
+      "Biodegradable Waste",
+      "Plastic Waste",
+      "Electronic Waste",
+      "Metal Waste",
+      "Glass Waste",
+      "Construction Debris",
+      "Medical Waste",
+      "Other"
+    ];
+    const dataValues = [40, 25, 10, 8, 5, 7, 3, 2]; // example percentages
+
+    // --- Chart state ---
+    let barChart = null;
+    let pieChart = null;
+    let barCreateAttempts = 0;
+    let pieCreateAttempts = 0;
+    const MAX_ATTEMPTS = 10;
+
+    // --- Helpers: ensure canvas has a size before creating Chart.js chart ---
+    function ensureCanvasReady(canvasId, cb, attempt = 0) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) {
+        console.warn(`Canvas #${canvasId} not found.`);
+        return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      if ((rect.width === 0 || rect.height === 0) && attempt < MAX_ATTEMPTS) {
+        // Wait a bit and retry (canvas may still be hidden / layout not settled)
+        setTimeout(() => ensureCanvasReady(canvasId, cb, attempt + 1), 100);
+        return;
+      }
+      if (rect.width === 0 || rect.height === 0) {
+        // give user an in-page error
+        console.error(`Canvas #${canvasId} has zero size after retries.`);
+        const el = document.getElementById(canvasId === 'barChart' ? 'barError' : 'pieError');
+        if (el) { el.textContent = 'Chart area is not ready (zero size). Try opening with Live Server or refresh.'; el.style.display = 'block'; }
+        return;
+      }
+      cb();
+    }
+
+    // --- Create / recreate charts ---
+    function createBarChart() {
+      ensureCanvasReady('barChart', () => {
+        try {
+          // destroy existing instance if present
+          if (barChart) { barChart.destroy(); barChart = null; }
+          const ctx = document.getElementById('barChart').getContext('2d');
+          barChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: labels,
+              datasets: [{
+                label: 'Waste Percentage (%)',
+                data: dataValues,
+                backgroundColor: [
+                  '#1abc9c','#3498db','#9b59b6','#f1c40f',
+                  '#e67e22','#e74c3c','#2ecc71','#34495e'
+                ],
+                borderColor: 'rgba(0,0,0,0.06)',
+                borderWidth: 1
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: { beginAtZero: true, max: 100, title: { display: true, text: 'Percent (%)' } }
+              },
+              plugins: { legend: { display: false } }
+            }
+          });
+          document.getElementById('barError').style.display = 'none';
+          console.log('Bar chart created.');
+        } catch (err) {
+          console.error('Bar chart creation error:', err);
+          const el = document.getElementById('barError');
+          el.textContent = 'Unable to create bar chart — check console for details.';
+          el.style.display = 'block';
+        }
+      });
+    }
+
+    function createPieChart() {
+      ensureCanvasReady('pieChart', () => {
+        try {
+          if (pieChart) { pieChart.destroy(); pieChart = null; }
+          const ctx = document.getElementById('pieChart').getContext('2d');
+          pieChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+              labels: labels,
+              datasets: [{
+                data: dataValues,
+                backgroundColor: [
+                  '#1abc9c','#3498db','#9b59b6','#f1c40f',
+                  '#e67e22','#e74c3c','#2ecc71','#34495e'
+                ]
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'right' } }
+            }
+          });
+          document.getElementById('pieError').style.display = 'none';
+          console.log('Pie chart created.');
+        } catch (err) {
+          console.error('Pie chart creation error:', err);
+          const el = document.getElementById('pieError');
+          el.textContent = 'Unable to create pie chart — check console for details.';
+          el.style.display = 'block';
+        }
+      });
+    }
+
+    // --- Page navigation (lazy-create charts when page becomes visible) ---
+    function showPage(pageId) {
+      document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+
+      // give layout a tick then create charts (helps when canvas was hidden)
+      window.requestAnimationFrame(() => {
+        setTimeout(() => {
+          if (pageId === 'page1') createBarChart();
+          if (pageId === 'page2') createPieChart();
+          // ensure proper sizing after creation
+          if (barChart) barChart.resize();
+          if (pieChart) pieChart.resize();
+        }, 50);
+      });
+    }
+
+    // --- Init on DOM ready ---
+    document.addEventListener('DOMContentLoaded', () => {
+      // If Chart.js didn't load, inform user
+      if (typeof Chart === 'undefined') {
+        console.error('Chart.js failed to load. Check network / CDN access.');
+        const el = document.getElementById('barError');
+        el.textContent = 'Chart.js not loaded. Make sure you have internet or use Live Server.';
+        el.style.display = 'block';
+        return;
+      }
+      // show first page and create its chart
+      showPage('page1');
+    });
+  </script>
+</body>
+</html>

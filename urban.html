@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waste Management in Urban Areas</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+    }
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      background: #34495e;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: white;
+      padding: 14px 20px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    nav button:hover {
+      background: #1abc9c;
+    }
+    section {
+      display: none;
+      padding: 30px;
+    }
+    section.active {
+      display: block;
+    }
+    canvas {
+      max-width: 700px;
+      margin: 20px auto;
+      display: block;
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Waste Management in Urban Areas</h1>
+  </header>
+
+  <nav>
+    <button onclick="showPage('page1')">Bar Chart</button>
+    <button onclick="showPage('page2')">Pie Chart</button>
+  </nav>
+
+  <!-- Page 1: Bar Chart -->
+  <section id="page1" class="active">
+    <h2>Bar Chart Representation</h2>
+    <canvas id="barChart"></canvas>
+  </section>
+
+  <!-- Page 2: Pie Chart -->
+  <section id="page2">
+    <h2>Pie Chart Representation</h2>
+    <canvas id="pieChart"></canvas>
+  </section>
+
+  <script>
+    // Navigation function
+    function showPage(pageId) {
+      document.querySelectorAll("section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+    }
+
+    // Waste Management Data (example values from bar chart reference you provided earlier)
+    const labels = ["Research", "Planning", "Designing", "Implementation", "Communication", "Teamwork", "Report Writing", "Presentation"];
+    const dataValues = [80, 70, 65, 75, 85, 90, 78, 82]; // Adjusted sample values
+
+    // Bar Chart
+    const ctxBar = document.getElementById("barChart").getContext("2d");
+    new Chart(ctxBar, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Performance (%)",
+          data: dataValues,
+          backgroundColor: "rgba(46, 204, 113, 0.7)",
+          borderColor: "rgba(39, 174, 96, 1)",
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100
+          }
+        }
+      }
+    });
+
+    // Pie Chart
+    const ctxPie = document.getElementById("pieChart").getContext("2d");
+    new Chart(ctxPie, {
+      type: "pie",
+      data: {
+        labels: labels,
+        datasets: [{
+          data: dataValues,
+          backgroundColor: [
+            "#1abc9c", "#3498db", "#9b59b6", "#e67e22",
+            "#e74c3c", "#2ecc71", "#f1c40f", "#34495e"
+          ]
+        }]
+      },
+      options: {
+        responsive: true
+      }
+    });
+  </script>
+</body>
+</html>
